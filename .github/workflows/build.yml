@@ -1,0 +1,26 @@
+name: Gerar EXE
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller pillow
+      - run: python tests/test_logic.py
+        env:
+          PYTHONUTF8: "1"
+      - run: >
+          pyinstaller --noconfirm --onefile --windowed --name Binga
+          --icon assets/icon.png --add-data "assets;assets"
+          --collect-all uiautomation --collect-all speech_recognition
+          main.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Binga-Windows
+          path: dist/Binga.exe
+          if-no-files-found: error
